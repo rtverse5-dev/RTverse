@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RTVERSE — Respiratory Therapy Clinical Simulation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #060d1a;
+      color: #f1f5f9;
+      line-height: 1.55;
+      padding: 16px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .topbar {
+      background: #0c182c;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand-title { font-size: 22px; font-weight: 800; color: #22d3ee; letter-spacing: 1px; }
+    .brand-sub { font-size: 12px; color: #94a3b8; }
+    .author-chip {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #04101d;
+      background: linear-gradient(90deg, #14b8a6, #22d3ee);
+    }
+    .hero {
+      background: #0c182c;
+      border: 1px solid rgba(20, 184, 166, 0.35);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .hero h2 { font-size: 19px; color: #ffffff; margin-bottom: 6px; }
+    .hero p { font-size: 13.5px; color: #cbd5e1; margin-bottom: 10px; }
+    .note {
+      background: rgba(245, 158, 11, 0.12);
+      border-left: 3px solid #f59e0b;
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #fde68a;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: #11223d;
+      border: 1px solid rgba(45, 212, 191, 0.28);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cartoon-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #0b172a;
+      border: 1px solid rgba(34, 211, 238, 0.2);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .cartoon-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background: #132847;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid #22d3ee;
+    }
+    .tag { font-size: 11px; font-weight: 700; color: #22d3ee; text-transform: uppercase; }
+    .p-name { font-size: 14.5px; font-weight: 800; color: #ffffff; }
+    .p-age { font-size: 12px; color: #94a3b8; }
+    .card h3 { font-size: 16.5px; color: #14b8a6; margin-bottom: 6px; }
+    .desc { font-size: 13px; color: #cbd5e1; margin-bottom: 12px; }
+    .btn {
+      background: #14b8a6;
+      color: #04101d;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-dark {
+      background: #162c4f;
+      color: #f1f5f9;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+    .sim-layout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+    .panel {
+      background: #0c182c;
+      border: 1px solid rgba(45, 212, 191, 0.25);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .tabs { display: flex; gap: 7px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab {
+      background: #11223d;
+      color: #94a3b8;
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.active { background: #14b8a6; color: #04101d; border-color: #14b8a6; }
+    .box-item {
+      background: #11223d;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+    }
+    .box-item strong { color: #22d3ee; display: block; font-size: 12px; margin-bottom: 3px; }
+    .xray-img {
+      width: 100%;
+      max-height: 320px;
+      object-fit: contain;
+      background: #02050a;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12);
+      margin-bottom: 10px;
+    }
+    .opt {
+      width: 100%;
+      text-align: left;
+      background: #11223d;
+      color: #f1f5f9;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .opt.picked { border-color: #22d3ee; background: #162c4f; }
+    .opt.ok { border-color: #10b981; background: rgba(16, 185, 129, 0.2); }
+    .opt.bad { border-color: #ef4444; background: rgba(239, 68, 68, 0.2); }
+    .fb {
+      background: #11223d;
+      border: 1px solid #22d3ee;
+      border-radius: 8px;
+      padding: 12px;
+      margin: 10px 0 14px;
+      font-size: 13px;
+    }
+    .refs {
+      background: #0c182c;
+      border: 1px solid rgba(45, 212, 191, 0.25);
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+    }
+    .refs h3 { color: #22d3ee; margin-bottom: 8px; font-size: 16px; }
+    .refs ol { padding-left: 18px; }
+    .refs li { margin-bottom: 6px; }
+    .footer-credit {
+      text-align: center;
+      padding: 14px;
+      background: #0c182c;
+      border: 1px solid rgba(34, 211, 238, 0.22);
+      border-radius: 12px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+    .footer-credit strong { color: #22d3ee; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <div class="brand-title">RTVERSE</div>
+      <div class="brand-sub">Respiratory Therapy Clinical Simulation Platform</div>
+      <div class="author-chip">By RT Fatma saber</div>
+    </div>
+    <button id="backBtn" class="btn btn-dark" style="display:none;" onclick="showHome()">← All Cases</button>
+  </div>
+
+  <div id="homeSec">
+    <div class="hero">
+      <h2>Interactive Respiratory Clinical Cases</h2>
+      <p>Select a fictional patient card below to inspect patient profile, vitals, ABG analysis, and chest radiograph, then answer interactive English MCQs.</p>
+      <div class="note"><strong>Educational Disclaimer:</strong> All patient data and scenarios are fictional educational simulations for Respiratory Therapy students and do not replace clinician judgment or local protocols.</div>
+    </div>
+
+    <div id="caseCards" class="grid"></div>
+
+    <div class="refs">
+      <h3>Scientific References</h3>
+      <ol>
+        <li>Global Initiative for Chronic Obstructive Lung Disease (GOLD). 2026 GOLD Report and Pocket Guide.</li>
+        <li>Global Initiative for Asthma (GINA). 2026 Strategy Report &amp; Summary Guide.</li>
+        <li>RTVERSE Clinical Simulation Data Pack &amp; Question Bank.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div id="simSec" style="display:none;">
+    <div class="sim-layout">
+      <div class="panel">
+        <div id="simBanner" class="cartoon-header"></div>
+        <div class="tabs">
+          <button id="t1" class="tab active" onclick="setTab(1)">Patient Profile</button>
+          <button id="t2" class="tab" onclick="setTab(2)">Vitals &amp; ABG</button>
+          <button id="t3" class="tab" onclick="setTab(3)">Chest X-ray</button>
+        </div>
+        <div id="tabBody"></div>
+      </div>
+
+      <div class="panel">
+        <div id="qProgress" style="font-size:12.5px; color:#22d3ee; font-weight:700; margin-bottom:6px;"></div>
+        <div id="qText" style="font-size:15.5px; font-weight:700; margin-bottom:12px;"></div>
+        <div id="qOpts"></div>
+        <div id="qFb" class="fb" style="display:none;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="subBtn" class="btn" onclick="checkAns()" disabled>Submit Answer</button>
+          <button id="nxtBtn" class="btn" style="display:none;" onclick="nextQ()">Next Question →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="resSec" style="display:none;">
+    <div class="panel" style="max-width:800px; margin:0 auto;">
+      <h2 id="resTitle" style="color:#22d3ee; margin-bottom:6px;"></h2>
+      <div id="resScore" style="font-size:22px; font-weight:800; color:#14b8a6; margin-bottom:12px;"></div>
+      <div id="resReview"></div>
+      <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+        <button class="btn" onclick="retryCurrent()">Retry Case</button>
+        <button class="btn btn-dark" onclick="showHome()">Back to Cases</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-credit" style="margin-top:16px;">
+    <strong>By RT Fatma saber</strong> • RTVERSE Respiratory Therapy Clinical Simulation
+  </div>
+</div>
+<script>
+var CASES = [
+  {
+    id: "RTV-C01",
+    code: "CASE 01",
+    title: "Acute Respiratory Distress",
+    name: "Nadia Mansour",
+    ageSex: "65 years / Female",
+    avatarType: "femaleSenior",
+    complaint: "Sudden worsening shortness of breath over 6 hours.",
+    hpi: "Fictional 65-year-old female presenting with acute dyspnea, tachypnea, increased work of breathing, and severe hypoxemia.",
+    history: "Hypertension; no known chronic lung disease; former smoker (10 pack-years, quit 8 years ago); NKDA.",
+    vitals: "BP: 146/88 mmHg | HR: 115 bpm | RR: 32 breaths/min | Temp: 37.4 C | SpO2: 86% (Room Air) | GCS: 15/15 | FiO2: 0.21",
+    abg: "pH: 7.48 | pCO2: 32 mmHg | pO2: 52 mmHg | HCO3: 23 mmol/L | BE: 0.2 mmol/L | SO2: 86% (Room Air) | A-a Gradient: 45 mmHg (↑) — Acute respiratory alkalosis with severe hypoxemia and Type I respiratory failure (pulmonary edema pattern).",
+    img: "IMG-20261215-WA0006.jpg",
+    imgNote: "Chest radiograph (Case 1 — Pulmonary edema): Bilateral diffuse/patchy changes with monitoring leads.",
+    qs: [
+      {
+        q: "What is the most appropriate initial priority?",
+        opts: ["Initiate invasive ventilation immediately without assessment", "Rapidly assess airway, breathing, circulation, and seek appropriate assistance", "Obtain chest radiography before assessing the patient", "Measure blood pressure only"],
+        ans: 1,
+        rat: "Initial ABC assessment and prompt assistance are priorities in acute respiratory distress."
+      },
+      {
+        q: "Which finding should be assessed alongside pulse oximetry to characterize respiratory distress?",
+        opts: ["Work of breathing and mental status", "Hair color", "Only temperature", "Only a single SpO2 value"],
+        ans: 0,
+        rat: "A comprehensive assessment includes work of breathing, mental status, respiratory pattern, and vital signs."
+      },
+      {
+        q: "A pulse oximeter displays an unexpectedly low value. What is a reasonable verification step while assessing the patient?",
+        opts: ["Ignore the value", "Check signal quality/probe placement and correlate with clinical findings", "Assume the patient is stable if talking", "Turn off monitoring"],
+        ans: 1,
+        rat: "Verify signal quality and correlate the reading with clinical presentation without delaying urgent assessment."
+      },
+      {
+        q: "Which approach best supports selecting respiratory support in this educational case?",
+        opts: ["Use one device for every patient", "Select the highest possible support without assessment", "Base the choice on patient assessment, target, protocol, and response", "Decide based only on age"],
+        ans: 2,
+        rat: "Support selection is individualized, protocol-based, and followed by reassessment."
+      },
+      {
+        q: "After an intervention in the simulation, what should the learner do next?",
+        opts: ["Reassess oxygenation, respiratory effort, vital signs, and response", "End monitoring immediately", "Document only the device name", "Assume the intervention worked"],
+        ans: 0,
+        rat: "Reassessment evaluates response and determines whether escalation or further care is needed."
+      }
+    ]
+  },
+  {
+    id: "RTV-C02",
+    code: "CASE 02",
+    title: "COPD Exacerbation",
+    name: "Robert Vance",
+    ageSex: "68 years / Male",
+    avatarType: "maleSenior",
+    complaint: "Increased breathlessness and sputum for 2 days.",
+    hpi: "Fictional 68-year-old male with known COPD presenting with acute worsening dyspnea, wheeze, and hypercapnia.",
+    history: "COPD (40 pack-year smoking history); home inhalers; prior admission for exacerbation; NKDA.",
+    vitals: "BP: 138/82 mmHg | HR: 110 bpm | RR: 28 breaths/min | Temp: 37.8 C | SpO2: 88% (Room Air) | GCS: 14/15 (mildly drowsy) | FiO2: 0.21",
+    abg: "pH: 7.30 | pCO2: 60 mmHg | pO2: 55 mmHg | HCO3: 29 mmol/L | BE: +2.1 mmol/L | SO2: 88% (Room Air) | A-a Gradient: 28 mmHg (↑) — Respiratory acidosis with metabolic/chronic compensation and Type II respiratory failure.",
+    img: "IMG-20261215-WA0007.jpg",
+    imgNote: "Chest radiograph (Case 2 — COPD): Hyperinflated lung fields with flattened diaphragms.",
+    qs: [
+      {
+        q: "How is the acid-base pattern best described from the provided ABG?",
+        opts: ["Acidemia with elevated PaCO2, consistent with respiratory acidosis", "Respiratory alkalosis", "Metabolic alkalosis", "Normal acid-base status"],
+        ans: 0,
+        rat: "Low pH (7.30) with elevated PaCO2 (60 mmHg) indicates respiratory acidosis with elevated HCO3- (29 mmol/L)."
+      },
+      {
+        q: "Which group of findings is relevant when assessing a suspected COPD exacerbation?",
+        opts: ["Dyspnea, respiratory rate, heart rate, sputum changes, and distress signs", "Sputum color alone", "Only body weight", "Only historical spirometry"],
+        ans: 0,
+        rat: "GOLD recommends assessing symptoms, vital signs, sputum changes, and distress signs."
+      },
+      {
+        q: "What is the safest educational interpretation of an ABG in a COPD exacerbation?",
+        opts: ["ABG alone determines all management", "Interpret it with symptoms, examination, oxygenation, history, and clinician guidance", "Ignore pH", "Treat every elevated PaCO2 identically"],
+        ans: 1,
+        rat: "ABG values must be interpreted alongside clinical findings and protocol guidance."
+      },
+      {
+        q: "Which statement about oxygen in COPD is most appropriate?",
+        opts: ["Oxygen is contraindicated in all COPD patients", "Oxygen should be individualized to clinical need and prescribed target, with monitoring", "Always target 100% saturation", "Monitoring is unnecessary after oxygen is started"],
+        ans: 1,
+        rat: "Oxygen therapy should be titrated to an individualized target and closely monitored."
+      },
+      {
+        q: "Which potential alternative or contributing diagnosis should be considered during exacerbation assessment?",
+        opts: ["Pneumonia or cardiovascular condition", "Only COPD itself", "No differential diagnosis is needed", "Only anxiety"],
+        ans: 0,
+        rat: "GOLD advises considering conditions such as pneumonia or cardiovascular disease."
+      }
+    ]
+  },
+  {
+    id: "RTV-C03",
+    code: "CASE 03",
+    title: "Asthma Exacerbation",
+    name: "Maya Lin",
+    ageSex: "24 years / Female",
+    avatarType: "femaleYoung",
+    complaint: "Wheezing and chest tightness after exposure to dust.",
+    hpi: "Fictional 24-year-old female with asthma presenting with wheezing, increased work of breathing, and peak flow 45% predicted.",
+    history: "Asthma since childhood; uses prescribed inhaler; seasonal pollen allergy; NKDA.",
+    vitals: "BP: 128/76 mmHg | HR: 122 bpm | RR: 30 breaths/min | Temp: 37.0 C | SpO2: 91% (Room Air) | GCS: 15/15 | PEF: 45% | FiO2: 0.21",
+    abg: "pH: 7.47 | pCO2: 30 mmHg | pO2: 60 mmHg | HCO3: 22 mmol/L | BE: -1.0 mmol/L | SO2: 91% (Room Air) | A-a Gradient: 32 mmHg (↑) — Acute respiratory alkalosis with hypoxemia consistent with acute asthma exacerbation.",
+    img: "IMG-20261215-WA0009.jpg",
+    imgNote: "Chest radiograph (Case 3 — Asthma): PA and lateral views in asthma exacerbation assessment.",
+    qs: [
+      {
+        q: "Which combination is most useful when assessing an acute asthma presentation?",
+        opts: ["Symptoms, speech, respiratory rate, accessory muscle use, air entry, SpO2, and lung function when feasible", "Wheeze alone", "Heart rate alone", "Peak flow alone in every situation"],
+        ans: 0,
+        rat: "GINA emphasizes combining clinical signs, SpO2, and lung function when feasible."
+      },
+      {
+        q: "Which finding is a concerning warning sign in acute asthma?",
+        opts: ["Drowsiness or confusion", "Mild isolated cough with normal assessment", "Normal speech and comfortable breathing", "Improving symptoms with reassessment"],
+        ans: 0,
+        rat: "Drowsiness or confusion can indicate a life-threatening presentation requiring urgent escalation."
+      },
+      {
+        q: "Why should clinical response be reassessed after initial treatment in an acute asthma scenario?",
+        opts: ["To evaluate symptoms, signs, oxygenation, and lung function response", "To avoid monitoring", "Because the initial assessment is never useful", "To automatically repeat every intervention without review"],
+        ans: 0,
+        rat: "GINA stresses repeated reassessment of response to guide ongoing care."
+      },
+      {
+        q: "A patient has severe features in an asthma simulation. What is the appropriate general principle?",
+        opts: ["Delay escalation until all tests return", "Arrange urgent higher-level care and initiate appropriate protocol-based treatment/monitoring", "Discharge immediately", "Ignore oxygen saturation"],
+        ans: 1,
+        rat: "Severe features require urgent escalation and protocol-based care and monitoring."
+      },
+      {
+        q: "Which statement about acute asthma severity is correct?",
+        opts: ["Acute presentation severity is identical to long-term asthma severity", "Severity of the current exacerbation is assessed separately from underlying asthma severity", "Wheeze always means mild disease", "Absence of wheeze always means recovery"],
+        ans: 1,
+        rat: "GINA separates acute exacerbation severity from underlying chronic asthma severity."
+      }
+    ]
+  },
+  {
+    id: "RTV-C04",
+    code: "CASE 04",
+    title: "Pneumonia & Hypoxemia",
+    name: "David Miller",
+    ageSex: "56 years / Male",
+    avatarType: "maleAdult",
+    complaint: "Fever, productive cough, and dyspnea for 3 days.",
+    hpi: "Fictional 56-year-old male presenting with fever, productive cough, coarse crackles over right lower lung zone, and hypoxemia.",
+    history: "Type 2 diabetes; no known chronic respiratory disease; NKDA.",
+    vitals: "BP: 132/78 mmHg | HR: 110 bpm | RR: 28 breaths/min | Temp: 38.6 C | SpO2: 89% (Room Air) | GCS: 15/15 | FiO2: 0.21",
+    abg: "pH: 7.45 | pCO2: 35 mmHg | pO2: 58 mmHg | HCO3: 24 mmol/L | BE: +0.5 mmol/L | SO2: 89% (Room Air) | A-a Gradient: 36 mmHg (↑) — Hypoxemia with near-normal acid-base status and Type I respiratory failure consistent with pneumonia.",
+    img: "IMG-20261215-WA0008.jpg",
+    imgNote: "Chest radiograph (Case 4 — Pneumonia): Right lower-zone opacity consistent with pneumonia.",
+    qs: [
+      {
+        q: "Which set of information best supports an initial respiratory assessment?",
+        opts: ["History, vital signs, mental status, work of breathing, and focused examination", "Temperature only", "Imaging report only", "Cough duration only"],
+        ans: 0,
+        rat: "Structured assessment combines history, vitals, mental status, breathing effort, and examination."
+      },
+      {
+        q: "A low SpO2 reading is observed. What is an appropriate next assessment principle?",
+        opts: ["Correlate the reading with the patient, verify signal quality, and promptly assess/escalate as indicated", "Ignore it if fever is present", "Assume the device is always wrong", "Stop monitoring"],
+        ans: 0,
+        rat: "Interpret oximetry with signal quality and clinical context, and escalate promptly when indicated."
+      },
+      {
+        q: "Which finding may indicate increased severity and need for urgent clinical review?",
+        opts: ["Worsening work of breathing or altered mental status", "Stable comfortable breathing with improving observations", "Normalized respiratory rate after reassessment", "Improving oxygenation under monitored care"],
+        ans: 0,
+        rat: "Worsening work of breathing or altered mental status warrants urgent clinical review."
+      },
+      {
+        q: "Why is reassessment important after respiratory support or another intervention?",
+        opts: ["It documents response and identifies persistent or worsening impairment", "It is optional in all cases", "It replaces the initial assessment", "It only matters for documentation"],
+        ans: 0,
+        rat: "Reassessment evaluates response and identifies persistent or worsening issues."
+      },
+      {
+        q: "Which statement is most appropriate for this learning platform?",
+        opts: ["Simulated case results can replace clinician assessment", "Cases are educational; actual patient care follows qualified clinician decisions and local protocols", "Students should independently prescribe based on quiz score", "A score certifies clinical competence"],
+        ans: 1,
+        rat: "Educational simulation supports learning and does not replace clinician decisions or protocols."
+      }
+    ]
+  }
+];
+
+var curCase = 0, curQ = 0, picked = null, done = false, historyAns = [];
+
+function getCartoonSVG(type) {
+  var hairColor = (type === "maleSenior" || type === "femaleSenior") ? "#cbd5e1" : "#1e293b";
+  var shirtColor = (type === "femaleYoung" || type === "femaleSenior") ? "#22d3ee" : "#14b8a6";
+  var isFemale = (type === "femaleYoung" || type === "femaleSenior");
+  return '<svg width="42" height="42" viewBox="0 0 48 48" fill="none">' +
+    '<circle cx="24" cy="24" r="22" fill="#0b192e"/>' +
+    (isFemale ? '<path d="M13 24c0-7 5-12 11-12s11 5 11 12v8H13v-8z" fill="' + hairColor + '"/>' : '<path d="M14 20c0-6 4.5-10 10-10s10 4 10 10" fill="' + hairColor + '"/>') +
+    '<circle cx="24" cy="21" r="8.5" fill="#fcd34d"/>' +
+    '<circle cx="21" cy="20.5" r="1.2" fill="#0f172a"/>' +
+    '<circle cx="27" cy="20.5" r="1.2" fill="#0f172a"/>' +
+    '<path d="M21.5 24.5c1.5 1.3 3.5 1.3 5 0" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round"/>' +
+    '<path d="M12 40c0-6 5.4-10 12-10s12 4 12 10" fill="' + shirtColor + '"/>' +
+    '</svg>';
+}
+
+function renderHome() {
+  var html = "";
+  for (var i = 0; i < CASES.length; i++) {
+    var c = CASES[i];
+    html += '<div class="card">' +
+      '<div>' +
+      '<div class="cartoon-header">' +
+      '<div class="cartoon-box">' + getCartoonSVG(c.avatarType) + '</div>' +
+      '<div><div class="tag">' + c.code + ' • ' + c.id + '</div>' +
+      '<div class="p-name">' + c.name + '</div>' +
+      '<div class="p-age">' + c.ageSex + '</div></div>' +
+      '</div>' +
+      '<h3>' + c.title + '</h3>' +
+      '<div class="desc">' + c.complaint + '</div>' +
+      '</div>' +
+      '<button class="btn" onclick="openSim(' + i + ')">Open Case →</button>' +
+      '</div>';
+  }
+  document.getElementById("caseCards").innerHTML = html;
+}
+
+function showHome() {
+  document.getElementById("homeSec").style.display = "block";
+  document.getElementById("simSec").style.display = "none";
+  document.getElementById("resSec").style.display = "none";
+  document.getElementById("backBtn").style.display = "none";
+}
+
+function openSim(idx) {
+  curCase = idx;
+  curQ = 0;
+  historyAns = [];
+  document.getElementById("homeSec").style.display = "none";
+  document.getElementById("resSec").style.display = "none";
+  document.getElementById("simSec").style.display = "block";
+  document.getElementById("backBtn").style.display = "inline-block";
+
+  var c = CASES[curCase];
+  document.getElementById("simBanner").innerHTML =
+    '<div class="cartoon-box">' + getCartoonSVG(c.avatarType) + '</div>' +
+    '<div><div class="tag">' + c.code + ' • ' + c.id + '</div>' +
+    '<div class="p-name">' + c.name + ' (' + c.ageSex + ')</div>' +
+    '<div class="p-age" style="color:#14b8a6; font-weight:700;">' + c.title + '</div></div>';
+
+  setTab(1);
+  renderQ();
+}
+
+function setTab(n) {
+  document.getElementById("t1").className = n === 1 ? "tab active" : "tab";
+  document.getElementById("t2").className = n === 2 ? "tab active" : "tab";
+  document.getElementById("t3").className = n === 3 ? "tab active" : "tab";
+  var c = CASES[curCase];
+  var body = document.getElementById("tabBody");
+  if (n === 1) {
+    body.innerHTML =
+      '<div class="box-item"><strong>Patient &amp; ID</strong>' + c.name + ' — ' + c.ageSex + ' (' + c.id + ')</div>' +
+      '<div class="box-item"><strong>Chief Complaint</strong>' + c.complaint + '</div>' +
+      '<div class="box-item"><strong>History of Present Illness</strong>' + c.hpi + '</div>' +
+      '<div class="box-item"><strong>Relevant Medical History</strong>' + c.history + '</div>';
+  } else if (n === 2) {
+    body.innerHTML =
+      '<div class="box-item"><strong>Vital Signs</strong>' + c.vitals + '</div>' +
+      '<div class="box-item"><strong>ABG Report &amp; Interpretation</strong>' + c.abg + '</div>';
+  } else {
+    body.innerHTML =
+      '<img class="xray-img" src="' + c.img + '" alt="Chest Radiograph" />' +
+      '<div class="box-item"><strong>Imaging Note</strong>' + c.imgNote + '</div>';
+  }
+}
+
+function renderQ() {
+  var c = CASES[curCase];
+  var qObj = c.qs[curQ];
+  picked = null;
+  done = false;
+  document.getElementById("qProgress").innerText = "Question " + (curQ + 1) + " of " + c.qs.length;
+  document.getElementById("qText").innerText = qObj.q;
+  var letters = ["A", "B", "C", "D"];
+  var h = "";
+  for (var i = 0; i < qObj.opts.length; i++) {
+    h += '<button id="opt' + i + '" class="opt" onclick="pickOpt(' + i + ')">' +
+      '<strong>' + letters[i] + '.</strong> ' + qObj.opts[i] + '</button>';
+  }
+  document.getElementById("qOpts").innerHTML = h;
+  document.getElementById("qFb").style.display = "none";
+  document.getElementById("subBtn").style.display = "inline-block";
+  document.getElementById("subBtn").disabled = true;
+  document.getElementById("nxtBtn").style.display = "none";
+}
+
+function pickOpt(i) {
+  if (done) return;
+  picked = i;
+  for (var k = 0; k < 4; k++) {
+    document.getElementById("opt" + k).className = (k === i) ? "opt picked" : "opt";
+  }
+  document.getElementById("subBtn").disabled = false;
+}
+
+function checkAns() {
+  if (picked === null || done) return;
+  done = true;
+  var qObj = CASES[curCase].qs[curQ];
+  var isOk = (picked === qObj.ans);
+  historyAns.push({ q: qObj.q, opts: qObj.opts, picked: picked, ans: qObj.ans, isOk: isOk, rat: qObj.rat });
+
+  for (var i = 0; i < qObj.opts.length; i++) {
+    var el = document.getElementById("opt" + i);
+    if (i === qObj.ans) el.className = "opt ok";
+    else if (i === picked && !isOk) el.className = "opt bad";
+  }
+
+  var fb = document.getElementById("qFb");
+  fb.style.display = "block";
+  fb.innerHTML = '<strong style="color:' + (isOk ? '#10b981' : '#ef4444') + ';">' +
+    (isOk ? 'Correct Answer' : 'Incorrect Answer') + '</strong><br>' + qObj.rat;
+
+  document.getElementById("subBtn").style.display = "none";
+  var nxt = document.getElementById("nxtBtn");
+  nxt.style.display = "inline-block";
+  nxt.innerText = (curQ === CASES[curCase].qs.length - 1) ? "Show Final Score" : "Next Question →";
+}
+
+function nextQ() {
+  if (curQ < CASES[curCase].qs.length - 1) {
+    curQ++;
+    renderQ();
+  } else {
+    showRes();
+  }
+}
+
+function showRes() {
+  document.getElementById("simSec").style.display = "none";
+  document.getElementById("resSec").style.display = "block";
+  var c = CASES[curCase];
+  var right = 0;
+  for (var i = 0; i < historyAns.length; i++) if (historyAns[i].isOk) right++;
+  var pct = Math.round((right / c.qs.length) * 100);
+  document.getElementById("resTitle").innerText = c.code + " — " + c.title + " (" + c.name + ")";
+  document.getElementById("resScore").innerText = "Final Score: " + right + " / " + c.qs.length + " (" + pct + "%)";
+
+  var letters = ["A", "B", "C", "D"];
+  var rev = "";
+  for (var j = 0; j < historyAns.length; j++) {
+    var item = historyAns[j];
+    rev += '<div class="box-item"><strong>Q' + (j + 1) + ': ' + item.q + '</strong>' +
+      'Your Answer: ' + letters[item.picked] + '. ' + item.opts[item.picked] + '<br>' +
+      'Correct Answer: ' + letters[item.ans] + '. ' + item.opts[item.ans] + '<br>' +
+      '<span style="color:#94a3b8;">' + item.rat + '</span></div>';
+  }
+  document.getElementById("resReview").innerHTML = rev;
+}
+
+function retryCurrent() { openSim(curCase); }
+
+renderHome();
+</script>
+</body>
+</html>
